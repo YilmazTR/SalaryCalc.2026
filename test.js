@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert');
-const { YEARS, annual, keptFromNext } = require('./taxengine.js');
+const { YEARS, annual, keptFromNext, hourlyGross } = require('./taxengine.js');
 const near = (a, b, tol = 0.5) => assert.ok(Math.abs(a - b) <= tol, `${a} is not near ${b}`);
 
 test('bracket sums match the CRA rate-minus-constant tables', () => {
@@ -38,4 +38,15 @@ test('RRSP lowers tax and bad input is rejected', () => {
   assert.throws(() => annual({ year: 2027, employment: -1 }));
   const k = keptFromNext({ year: 2027, employment: 60000 });
   assert.ok(k > 50 && k < 80);
+});
+test('overtime starts after 48 hours, and after 44 from April 2027', () => {
+  const at = (year, hours, overtime) => hourlyGross({ year, wage: 20, hours, overtime }).gross;
+  near(at(2026, 48), 20 * 48 * 52, 0.01);
+  near(at(2026, 50), 20 * 50 * 52 + 2 * 52 * 10, 0.01);
+  near(at(2027, 44), 20 * 44 * 52, 0.01);
+  near(at(2027, 46), 20 * 46 * 52 + 2 * 39 * 10, 0.01);
+  near(at(2027, 50), 20 * 50 * 52 + (2 * 13 + 6 * 39) * 10, 0.01);
+  near(at(2027, 50, false), 20 * 50 * 52, 0.01);
+  assert.throws(() => at(2027, 169));
+  assert.throws(() => hourlyGross({ year: 2027, wage: -1, hours: 40 }));
 });

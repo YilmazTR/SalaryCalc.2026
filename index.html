@@ -13,12 +13,14 @@
   <label>Tax year<select name="year"><option>2027</option><option>2026</option></select></label>
   <label>I am paid<select name="type"><option value="salary">a yearly salary</option><option value="hourly">by the hour</option></select></label>
   <label><span id="amountLabel">Yearly salary ($)</span><input name="amount" type="number" min="0" step="0.01" value="55000" inputmode="decimal"></label>
-  <label id="hoursWrap" hidden>Regular hours per week<input name="hours" type="number" min="0" max="168" step="0.25" value="40"></label>
+  <label id="hoursWrap" hidden>Hours per week<input name="hours" type="number" min="0" max="168" step="0.25" value="40"></label>
   <label>Pay frequency<select name="periods"><option value="52">Weekly</option><option value="26" selected>Every two weeks</option><option value="24">Twice a month</option><option value="12">Monthly</option></select></label>
-  <label>Compare with salary ($, optional)<input name="compare" type="number" min="0" step="100" inputmode="decimal"></label>
+  <label id="overtimeWrap" hidden>Overtime<select name="overtime"><option value="yes">1.5x, Nova Scotia general rule</option><option value="no">Not paid extra</option></select></label>
+  <label>RRSP or pension, per year ($)<input name="rrsp" type="number" min="0" step="0.01" value="0" inputmode="decimal"></label>
+  <label><span id="compareLabel">Compare with salary ($, optional)</span><input name="compare" type="number" min="0" step="0.01" inputmode="decimal"></label>
 </form>
 <section id="out" aria-live="polite"></section>
-<p class="note">An estimate for an employee with one job, claiming only the basic personal amounts. It is calculated over the whole year, so individual paycheques differ (CPP and EI stop once the yearly maximum is reached). It does not include the Nova Scotia low-income tax reduction, other credits, benefits or workplace pension deductions. Not tax advice; check the CRA Payroll Deductions Online Calculator for payroll use.</p>
+<p class="note">An estimate for an employee with one job, claiming only the basic personal amounts. It is calculated over the whole year, so individual paycheques differ (CPP and EI stop once the yearly maximum is reached). It does not include the Nova Scotia low-income tax reduction, other credits or benefits. RRSP and pension amounts are assumed to be within your deduction limit. Overtime follows the general rule: 1.5 times your wage after 48 hours a week, and after 44 hours from April 1, 2027. Hours are assumed to be the same all year. Some jobs have different overtime rules. Not tax advice; check the CRA Payroll Deductions Online Calculator for payroll use.</p>
 </main>
 <script src="taxengine.js"></script>
 <script src="app.js"></script>

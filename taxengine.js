@@ -69,6 +69,23 @@
     return b.takeHome - a.takeHome;
   }
 
-  const api = { YEARS, annual, keptFromNext };
+  /* Nova Scotia general overtime rule: 1.5 times the regular wage past a weekly threshold.
+     The threshold drops from 48 to 44 hours on April 1, 2027 (S.N.S. 2026, c. 17). */
+  const OVERTIME = {
+    2026: [{ weeks: 52, after: 48 }],
+    2027: [{ weeks: 13, after: 48 }, { weeks: 39, after: 44 }]
+  };
+  function hourlyGross({ year, wage, hours, overtime = true }) {
+    const periods = OVERTIME[year];
+    if (!periods) throw new Error('Unsupported tax year: ' + year);
+    if (!Number.isFinite(wage) || wage < 0) throw new Error('Amounts must be zero or more.');
+    if (!Number.isFinite(hours) || hours < 0 || hours > 168) throw new Error('Hours per week must be between 0 and 168.');
+    const regular = wage * hours * 52;
+    const extraHours = overtime ? periods.reduce((s, p) => s + p.weeks * Math.max(0, hours - p.after), 0) : 0;
+    const premium = extraHours * wage * 0.5;
+    return { gross: regular + premium, extraHours, overtimePay: extraHours * wage * 1.5 };
+  }
+
+  const api = { YEARS, OVERTIME, annual, keptFromNext, hourlyGross };
   if (typeof module !== 'undefined') module.exports = api; else root.TaxEngine = api;
 })(this);
